@@ -38,8 +38,13 @@ body{background:linear-gradient(180deg,#f8fbff,#edf4fc);font-family:system-ui,-a
 .completion-day.current{background:#e8f3ff;border-color:#76b3ee}.completion-day span,.completion-note{color:var(--muted)}
 .planner-stack .planner-day.current{background:linear-gradient(125deg,#dceeff,#f2faff)}
 .calendar-check[aria-pressed=true]{background:#e4f6ed}
-.today-plan-panel h2{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:1.35rem;letter-spacing:-.02em}
-.today-plan{list-style:none;padding:0;margin:0;font:500 15px/1.45 ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+.today-plan-panel h2,.daily-mission small,.daily-mission p{font-family:inherit}
+.today-plan{list-style:none;padding:0;margin:0;font-family:inherit;font-weight:500}
+html,body{overflow-x:clip;touch-action:pan-x pan-y}
+dialog{max-width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+dialog form,dialog label,dialog fieldset,dialog .form-grid>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+dialog input:not([type=hidden]),dialog select,dialog textarea{min-width:0;max-width:100%;font-size:16px}
+dialog menu{flex-wrap:wrap}
 .today-plan li{display:flex;align-items:baseline;gap:12px;padding:10px 12px;border:1px solid #e2ebf5;border-radius:12px;background:#f8fbff;box-shadow:0 2px 6px #243d5c0b}
 .today-plan li strong{flex:none;color:#315d87;font-size:12px;font-variant-numeric:tabular-nums;margin:0}
 .today-plan li span{overflow-wrap:anywhere}
