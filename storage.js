@@ -6,5 +6,17 @@
   function migrate(raw){const next=defaults();next.habits=(raw?.habits||[]).map(normalizeHabit);next.tasks=(raw?.tasks||[]).map(t=>({...t,id:t.id||uid(),done:!!t.done}));next.settings={...raw?.settings};return next;}
   function load(){try{const current=localStorage.getItem(CURRENT_KEY);if(current)return migrate(JSON.parse(current));const old=localStorage.getItem(OLD_KEY);const data=old?migrate(JSON.parse(old)):defaults();save(data);return data}catch(e){console.error('Kunde inte läsa sparad data',e);return defaults()}}
   function save(data){try{data.version=VERSION;localStorage.setItem(CURRENT_KEY,JSON.stringify(data));return true}catch(e){console.error('Kunde inte spara data',e);return false}}
-  window.RytmStore={load,save,uid,key:CURRENT_KEY,migrate,normalizeHabit};
+  const openTasks=data=>data.tasks.filter(task=>!task.done);
+  function pruneTasks(data,now=Date.now()){
+    const cutoff=now-3*24*60*60*1000;
+    let changed=false;
+    data.tasks=data.tasks.filter(task=>{
+      if(!task.done)return true;
+      if(!Number.isFinite(task.completedAt)){task.completedAt=now;changed=true}
+      if(task.completedAt<cutoff){changed=true;return false}
+      return true;
+    });
+    return changed;
+  }
+  window.RytmStore={load,save,uid,key:CURRENT_KEY,migrate,normalizeHabit,openTasks,pruneTasks};
 })();
