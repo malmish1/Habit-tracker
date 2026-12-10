@@ -10,4 +10,13 @@ const gym={startDate:'2026-07-01',schedule:{type:'daily'},tracking:{type:'weekly
 const migratedGym=context.window.RytmStore.normalizeHabit(gym);assert.equal(migratedGym.entries['2026-08-10'].status,'done');assert.equal(migratedGym.entries['2026-08-12'].status,'done');
 const dailyGym={startDate:'2026-07-01',schedule:{type:'daily'},tracking:{type:'weeklyCount',weeklyGoal:4},entries:{}};context.window.RytmStats.setWeeklyTotal(dailyGym,'2026-08-10',1);assert.equal(dailyGym.entries['2026-08-10'].status,'done');assert.equal(dailyGym.entries['2026-08-10'].count,1);context.window.RytmStats.setWeeklyTotal(dailyGym,'2026-08-11',2);assert.equal(dailyGym.entries['2026-08-10'].count,1);assert.equal(dailyGym.entries['2026-08-11'].status,'done');assert.equal(dailyGym.entries['2026-08-11'].count,1);assert.equal(context.window.RytmStats.weeklyCount(dailyGym,new Date('2026-08-12T12:00:00')).count,2);context.window.RytmStats.setWeeklyTotal(dailyGym,'2026-08-11',1);assert.equal(dailyGym.entries['2026-08-10'].count,1);assert.equal(dailyGym.entries['2026-08-11'],undefined);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');for(const ref of ['styles.css','storage.js','stats.js','app.js','manifest.webmanifest'])assert(html.includes(ref),`index.html saknar ${ref}`);for(const file of ['manifest.webmanifest','icons/icon.svg','.github/workflows/pages.yml'])assert(fs.existsSync(path.join(root,file)),`${file} saknas`);assert(html.includes('id="habitIcon"')&&html.includes('data-emoji='),'Vanans symbol ska kunna skrivas som valfri emoji och ha snabbval');assert(!html.includes('<select name="icon"'),'Symbolfältet får inte vara begränsat till en lista');
-console.log('OK: syntax, migration, statusstatistik, veckomål, filreferenser och PWA-filer.');
+const planning={settings:{mission:'Jag håller vad jag lovar.',plans:[{id:'p',habitId:'h',date:'2026-12-10',time:'08:00'}]},habits:[{id:'h',name:'Läs',design:{easy:'En sida'}}],tasks:[{id:'t',title:'Planera',date:'2026-12-10',time:'09:00',priority:'important'}]};
+context.window.RytmStore.save(planning);
+const reloaded=context.window.RytmStore.load();
+assert.equal(reloaded.settings.mission,planning.settings.mission);
+assert.equal(reloaded.settings.plans[0].time,'08:00');
+assert.equal(reloaded.habits[0].design.easy,'En sida');
+assert.equal(reloaded.tasks[0].priority,'important');
+assert.equal(reloaded.tasks[0].time,'09:00');
+assert(fs.existsSync(path.join(root,'planner.css')));
+console.log('OK: syntax, migration, planeringsdata, statusstatistik, veckomål och PWA-filer.');

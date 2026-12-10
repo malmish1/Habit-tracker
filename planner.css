@@ -1,0 +1,18 @@
+:root{--ink:#172538;--muted:#54677a;--green:#0065c7;--line:#dae5f0;--shadow:0 6px 24px #162d4d0a}
+body{background:linear-gradient(180deg,#f8fbff,#edf4fc);font-family:system-ui,-apple-system,sans-serif}
+.ambient{display:none}
+.hero h1{letter-spacing:-.05em}.hero h1 span{color:#2e6c9e}
+.panel,.metric{background:#fff;border:1px solid var(--line);border-radius:22px}
+.btn.primary{background:#0065c7;box-shadow:none}.btn.secondary:hover{background:#edf5ff}
+:focus-visible{outline:3px solid #0065c7;outline-offset:3px}
+.planner-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.planner-day{min-width:0;padding:12px;border:1px solid var(--line);background:#f8fafc;border-radius:16px}
+.planner-day header{font-weight:750;margin-bottom:10px}
+.planner-day.current{background:#e8f3ff;border-color:#76b3ee}.planner-day.current header{color:#004d9a}
+.planner-event{display:block;width:100%;margin-bottom:8px;padding:10px;text-align:left;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:#fff;cursor:pointer;overflow-wrap:anywhere}
+.planner-event small{display:block;color:var(--muted)}.planner-event.is-done b{text-decoration:line-through}
+.planner-day .btn{font-size:12px;padding-inline:8px}
+.habit-design{display:grid;gap:12px;padding-top:12px}.daily-mission{background:#eaf4ff}.daily-mission p{font-size:1.15rem;margin-bottom:0}
+.today-plan{padding-left:20px}.today-plan li+li{margin-top:7px}.today-plan strong{margin-right:8px}
+#planDialog label{display:block;margin-top:12px}
+@media(max-width:900px){.desktop-nav{display:none}.mobile-nav{display:grid;position:fixed;bottom:0;left:0;right:0;z-index:8;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:4px 6px calc(4px + var(--safe-bottom))}.mobile-nav a{text-align:center;padding:4px;min-height:44px}.mobile-nav a i{display:block;font-style:normal}.mobile-nav a span{font-size:10px}body{padding-bottom:calc(106px + var(--safe-bottom))}}
