@@ -64,35 +64,53 @@
  $('#taskForm .form-grid').insertAdjacentHTML('beforeend',`<label>Tid (valfri)<input name="time" type="time"></label><label>Prioritet<select name="priority"><option value="">Ingen prioritet</option>${Object.entries(PR).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>`);
  $('#habitForm .form-grid').insertAdjacentHTML('beforeend',`<label class="wide">Prioritet<select name="habitPriority"><option value="">Ingen prioritet</option>${Object.entries(PR).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><fieldset class="wide habit-design"><legend>Bygg vanan · Atomic Habits</legend>${LAWS.map(([k,v])=>`<label>${v}<input name="${k}" maxlength="160"></label>`).join('')}</fieldset>`);
 
+ let calendarScroll=null;
  function renderPlanner(){
+  const previous=$('.calendar-scroll');
+  if(previous?.dataset.mode===view)calendarScroll={mode:view,left:previous.scrollLeft,top:previous.scrollTop};
   const month=view==='month',first=new Date(cursor.getFullYear(),cursor.getMonth(),1,12),ds=month?Array.from({length:42},(_,i)=>S.add(S.monday(first),i)):weekDates();
   setHead('KALENDER',month?'Månadsplan':'Veckoplan','Placera befintliga vanor och uppgifter. Håll in en uppgift för att dra den till en annan tid.');
   const times=['',...Array.from({length:48},(_,i)=>String(i>>1).padStart(2,'0')+':'+(i%2?'30':'00'))];
   const bucket=t=>t?t.slice(0,2)+':'+(Number(t.slice(3))>=30?'30':'00'):'';
-  const event=(t,attr)=>`<button class="planner-event ${t.done?'is-done':''}" ${attr}="${esc(t.id)}"><small>${esc(t.time||'Heldag')}${PR[t.priority]?' · '+esc(PR[t.priority]):''}</small><b>${esc(t.title)}</b></button>`;
+  const event=(t,attr)=>`<div class="calendar-entry"><button class="planner-event ${t.done?'is-done':''}" ${attr}="${esc(t.id)}"><small>${esc(t.time||'Heldag')}${PR[t.priority]?' · '+esc(PR[t.priority]):''}</small><b>${esc(t.title)}</b></button><button type="button" class="calendar-check" data-calendar-check="${esc(t.id)}" data-kind="${attr==='data-task-edit'?'task':'habit'}" aria-label="${esc(t.checkLabel||((t.done?'Öppna igen: ':'Bocka av: ')+t.title))}" aria-pressed="${!!t.done}" ${t.disabled?'disabled':''}>${t.done?'✓':t.checkLabel?'＋':'○'}</button></div>`;
   const cell=(d,time,all=false)=>{
    const date=S.iso(d),current=date===today(),fits=t=>all||bucket(t)===time;
-   return `<div class="calendar-cell ${current?'current':''}" data-slot-date="${date}" data-slot-time="${esc(time)}" ${current&&all?'aria-current="date"':''}>${all?`<strong>${d.getDate()}</strong>`:''}${data.tasks.filter(t=>t.date===date&&fits(t.time)).map(t=>event(t,'data-task-edit')).join('')}${(data.settings.plans||[]).filter(p=>p.date===date&&fits(p.time)).map(p=>{const h=active().find(h=>h.id===p.habitId);return h?event({...p,title:h.icon+' '+h.name,priority:h.priority},'data-plan-edit'):''}).join('')}</div>`;
+   return `<div class="calendar-cell ${current?'current':''}" data-slot-date="${date}" data-slot-time="${esc(time)}" ${current&&all?'aria-current="date"':''}>${all?`<strong>${d.getDate()}</strong>`:''}${data.tasks.filter(t=>t.date===date&&fits(t.time)).map(t=>event(t,'data-task-edit')).join('')}${(data.settings.plans||[]).filter(p=>p.date===date&&fits(p.time)).map(p=>{const h=active().find(h=>h.id===p.habitId);return h?event({...p,title:h.icon+' '+h.name,priority:h.priority,done:S.entry(h,d)?.status==="done",disabled:date>today()||!S.isScheduled(h,d),checkLabel:h.tracking?.type==="water"?"Registrera en flaska":h.tracking?.type==="weeklyCount"?"Registrera ett pass":""},'data-plan-edit'):''}).join('')}</div>`;
   };
-  $('#app').innerHTML=`<section class="panel">${navHead(month?'Månad':'Vecka',month?MONTHS[cursor.getMonth()]+' '+cursor.getFullYear():fmt(ds[0])+' – '+fmt(ds[6]))}<div class="calendar-toolbar"><a href="#week">Vecka</a> · <a href="#month">Månad</a> <button class="btn secondary" data-pick-task>Lägg till uppgift</button> <button class="btn secondary" data-pick-habit>Lägg till vana</button></div><div class="calendar-scroll"><div class="calendar-grid ${month?'calendar-month':''}">${month?DAYS.map(d=>`<b>${d}</b>`).join('')+ds.map(d=>cell(d,'',true)).join(''):'<b>Tid</b>'+ds.map((d,i)=>`<b class="calendar-heading ${S.iso(d)===today()?'current':''}" ${S.iso(d)===today()?'aria-current="date"':''}>${DAYS[i]} ${fmt(d)}</b>`).join('')+times.map(t=>`<span class="calendar-time">${t||'Heldag'}</span>`+ds.map(d=>cell(d,t)).join('')).join('')}</div></div></section>`;
-  if(!month){const sc=$('.calendar-scroll'),row=sc.querySelector('[data-slot-time="07:00"]');sc.scrollTop=row.offsetTop-sc.querySelector('.calendar-grid').offsetTop-36}
+  $('#app').innerHTML=`<section class="panel">${navHead(month?'Månad':'Vecka',month?MONTHS[cursor.getMonth()]+' '+cursor.getFullYear():fmt(ds[0])+' – '+fmt(ds[6]))}<div class="calendar-toolbar"><a href="#week">Vecka</a> · <a href="#month">Månad</a> <button class="btn secondary" data-pick-task>Lägg till uppgift</button> <button class="btn secondary" data-pick-habit>Lägg till vana</button></div>${month?"":`<nav class="calendar-strip" aria-label="Veckans dagar">${ds.map((d,i)=>`<button data-calendar-jump="${i}" ${S.iso(d)===today()?'aria-current="date"':""}>${DAYS[i]}<strong>${d.getDate()}</strong></button>`).join("")}</nav>`}<div class="calendar-scroll" data-mode="${view}"><div class="calendar-grid ${month?'calendar-month':''}">${month?DAYS.map(d=>`<b>${d}</b>`).join('')+ds.map(d=>cell(d,'',true)).join(''):'<b>Tid</b>'+ds.map((d,i)=>`<b class="calendar-heading ${S.iso(d)===today()?'current':''}" ${S.iso(d)===today()?'aria-current="date"':''}>${DAYS[i]} ${fmt(d)}</b>`).join('')+times.map(t=>`<span class="calendar-time">${t||'Heldag'}</span>`+ds.map(d=>cell(d,t)).join('')).join('')}</div></div></section>`;
+  const sc=$('.calendar-scroll');
+  if(calendarScroll?.mode===view){sc.scrollTop=calendarScroll.top;sc.scrollLeft=calendarScroll.left}
+  else if(!month){const row=sc.querySelector('[data-slot-time="07:00"]');sc.scrollTop=Math.max(0,row.offsetTop-36);const day=ds.findIndex(d=>S.iso(d)===today());if(day>=0)jumpCalendar(day)}
+ }
+ function jumpCalendar(index){const sc=$('.calendar-scroll'),head=sc?.querySelectorAll('.calendar-heading')[index];if(head)sc.scrollLeft=Math.max(0,head.offsetLeft-(sc.querySelector('.calendar-time')?.offsetWidth||0));
  }
  document.body.insertAdjacentHTML('beforeend',`<dialog id="pickTask"><form><h2>Planera befintlig uppgift</h2><label>Uppgift<select name="task" required></select></label><label>Datum<input name="date" type="date" required></label><label>Tid (valfri)<input name="time" type="time"></label><menu><button class="btn secondary" type="button" data-close>Avbryt</button><button class="btn primary">Placera</button></menu></form></dialog>`);
  let calendarDrag=null;
  $('#app').addEventListener('pointerdown',e=>{
-  const button=e.target.closest('.calendar-cell [data-task-edit]');if(!button||e.button!==0)return;
-  const drag={id:button.dataset.taskEdit,x:e.clientX,y:e.clientY,button,active:false};
+  const button=e.target.closest('.calendar-cell [data-task-edit],.calendar-cell [data-plan-edit]');if(!button||e.button!==0)return;
+  const drag={id:button.dataset.taskEdit||button.dataset.planEdit,habit:!!button.dataset.planEdit,x:e.clientX,y:e.clientY,button,active:false};
   drag.timer=setTimeout(()=>{drag.active=true;button.classList.add('dragging');button.setPointerCapture(e.pointerId)},e.pointerType==='touch'?300:140);calendarDrag=drag;
  });
  $('#app').addEventListener('pointermove',e=>{const d=calendarDrag;if(!d)return;if(!d.active){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10){clearTimeout(d.timer);calendarDrag=null}return}$('.drop-target')?.classList.remove('drop-target');document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot-date]')?.classList.add('drop-target')});
  function endDrag(e){const d=calendarDrag;if(!d)return;calendarDrag=null;clearTimeout(d.timer);d.button.classList.remove('dragging');$('.drop-target')?.classList.remove('drop-target');if(!d.active||e.type!=='pointerup')return;
-  const slot=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot-date]'),task=data.tasks.find(t=>t.id===d.id);
+  const slot=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot-date]'),task=(d.habit?data.settings.plans||[]:data.tasks).find(t=>t.id===d.id);
   const block=ev=>{ev.preventDefault();ev.stopImmediatePropagation()};$('#app').addEventListener('click',block,true);setTimeout(()=>$('#app').removeEventListener('click',block,true),400);setTimeout(()=>render(),0);
-  if(slot&&task){task.date=slot.dataset.slotDate;if(view==='week')task.time=slot.dataset.slotTime;persist('Uppgiften flyttades')}
+  if(slot&&task){task.date=slot.dataset.slotDate;if(view==='week')task.time=slot.dataset.slotTime;persist(d.habit?'Vanan flyttades':'Uppgiften flyttades')}
  }
  window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
  document.body.insertAdjacentHTML('beforeend',`<dialog id="planDialog"><form><h2>Planera en vana</h2><label>Vana<select name="habitId" required></select></label><label>Datum<input name="date" type="date" required></label><label>Tid<input name="time" type="time" required></label><menu><button class="btn secondary" type="button" data-close>Avbryt</button><button class="btn secondary" type="button" data-remove-plan hidden>Ta bort</button><button class="btn primary">Spara</button></menu></form></dialog>`);
  $('#app').addEventListener('click',e=>{
+  const jump=e.target.closest('[data-calendar-jump]');if(jump){jumpCalendar(Number(jump.dataset.calendarJump));return}
+  const check=e.target.closest('[data-calendar-check]');
+  if(check){
+   if(check.dataset.kind==='task'){toggleTask(check.dataset.calendarCheck);return}
+   const plan=(data.settings.plans||[]).find(p=>p.id===check.dataset.calendarCheck),h=plan&&active().find(h=>h.id===plan.habitId);
+   if(!h||plan.date>today()||!S.isScheduled(h,S.date(plan.date)))return;
+   const d=plan.date,entry=h.entries[d],type=h.tracking?.type;
+   if(type==='water'){if(entry?.status!=='done')setDailyCount(h.id,d,(entry?.count||0)+1);return}
+   if(type==='weeklyCount'){const week=S.weeklyCount(h,S.date(d));setWeeklySessions(h.id,d,week.count+1);return}
+   setStatus(h.id,d,'done');return;
+  }
   const b=e.target.closest('[data-pick-task],[data-pick-habit],[data-plan-edit]');if(!b)return;
   if(b.hasAttribute('data-pick-task')){
    if(!data.tasks.length){toast('Skapa först en uppgift under Att göra.');return}
