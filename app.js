@@ -67,7 +67,7 @@
  function renderPlanner(){
   const ds=weekDates();
   setHead('VECKOPLANERING','Ge veckan riktning.','Planera tid för det som är viktigt.');
-  const event=(t,attr)=>`<div class="calendar-entry"><button class="planner-event ${t.done?'is-done':''}" ${attr}="${esc(t.id)}"><small>${esc(t.time||'Heldag')}${PR[t.priority]?' · '+esc(PR[t.priority]):''}</small><b>${esc(t.title)}</b></button><button type="button" class="calendar-check" data-calendar-check="${esc(t.id)}" data-kind="${attr==='data-task-edit'?'task':'habit'}" aria-label="${esc(t.checkLabel||((t.done?'Öppna igen: ':'Bocka av: ')+t.title))}" aria-pressed="${!!t.done}" ${t.disabled?'disabled':''}>${t.done?'✓':t.checkLabel?'＋':'○'}</button></div>`;
+  const event=(t,attr)=>`<div class="calendar-entry ${t.done?'is-complete':''}"><button class="planner-event ${t.done?'is-done':''}" ${attr}="${esc(t.id)}"><small>${esc(t.time||'Heldag')}${PR[t.priority]?' · '+esc(PR[t.priority]):''}</small><b>${esc(t.title)}</b></button><button type="button" class="calendar-check" data-calendar-check="${esc(t.id)}" data-kind="${attr==='data-task-edit'?'task':'habit'}" aria-label="${esc(t.checkLabel||((t.done?'Öppna igen: ':'Bocka av: ')+t.title))}" aria-pressed="${!!t.done}" ${t.disabled?'disabled':''}>${t.done?'✓':t.checkLabel?'＋':'○'}</button></div>`;
   $('#app').innerHTML=`<section class="panel">${navHead('Din kalender',fmt(ds[0])+' – '+fmt(ds[6]))}<div class="planner-days planner-stack">${ds.map((d,i)=>{
    const date=S.iso(d),current=date===today();
    const tasks=data.tasks.filter(t=>t.date===date).map(t=>({...t,attr:'data-task-edit'}));
@@ -150,7 +150,7 @@
   if(view==='today'){
    const date=today(),items=data.tasks.filter(t=>t.date===date&&!t.done).map(t=>({name:t.title,time:t.time}));
    for(const p of data.settings.plans||[]){const h=active().find(h=>h.id===p.habitId);if(p.date===date&&h&&S.entry(h,S.date(date))?.status!=='done')items.push({name:h.name,time:p.time})}
-   if(items.length)$('#app').insertAdjacentHTML('afterbegin',`<section class="panel"><div class="section-head"><h2>Dagens plan</h2><a href="#week">Öppna kalendern</a></div><ul class="today-plan">${items.sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(i=>`<li><strong>${esc(i.time||'Heldag')}</strong> ${esc(i.name)}</li>`).join('')}</ul></section>`);
+   if(items.length)$('#app').insertAdjacentHTML('afterbegin',`<section class="panel today-plan-panel"><div class="section-head"><h2>Dagens plan</h2><a href="#week">Öppna kalendern</a></div><ul class="today-plan">${items.sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(i=>`<li><strong>${esc(i.time||'Heldag')}</strong><span>${esc(i.name)}</span></li>`).join('')}</ul></section>`);
   }
   if(!['today','mission'].includes(view))return;
   $('#dailyMission')?.remove();
