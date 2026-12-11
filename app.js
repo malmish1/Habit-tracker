@@ -84,7 +84,7 @@
    return `<div class="month-day completion-day ${date===today()?'current':''}" ${date===today()?'aria-current="date"':''} aria-label="${fmt(d)}: ${percent===null?'ingen uppfyllandegrad':percent+' procent'}"><b>${d.getDate()}</b><span>${percent===null?'–':percent+'%'}</span></div>`;
   }).join('')}</div><p class="completion-note">– betyder kommande dag eller inga vanor att räkna.</p></section>`;
  }
- document.body.insertAdjacentHTML('beforeend',`<dialog id="pickTask"><form><h2>Planera befintlig uppgift</h2><label>Uppgift<select name="task" required></select></label><label>Datum<input name="date" type="date" required></label><label>Tid (valfri)<input name="time" type="time"></label><menu><button class="btn secondary" type="button" data-close>Avbryt</button><button class="btn primary">Placera</button></menu></form></dialog>`);
+ document.body.insertAdjacentHTML('beforeend',`<dialog id="pickTask"><form><h2 tabindex="-1" autofocus>Planera befintlig uppgift</h2><label>Uppgift<select name="task" required></select></label><label>Datum<input name="date" type="date" required></label><label>Tid (valfri)<input name="time" type="time"></label><menu><button class="btn secondary" type="button" data-close>Avbryt</button><button class="btn primary">Placera</button></menu></form></dialog>`);
  function celebrate(){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   $('.confetti-burst')?.remove();
@@ -110,7 +110,7 @@
   if(slot&&task){task.date=slot.dataset.slotDate;persist(d.habit?'Vanan flyttades':'Uppgiften flyttades')}
  }
  window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
- document.body.insertAdjacentHTML('beforeend',`<dialog id="planDialog"><form><h2>Planera en vana</h2><label>Vana<select name="habitId" required></select></label><label>Datum<input name="date" type="date" required></label><label>Tid<input name="time" type="time" required></label><menu><button class="btn secondary" type="button" data-close>Avbryt</button><button class="btn secondary" type="button" data-remove-plan hidden>Ta bort</button><button class="btn primary">Spara</button></menu></form></dialog>`);
+ document.body.insertAdjacentHTML('beforeend',`<dialog id="planDialog"><form><h2 tabindex="-1" autofocus>Planera en vana</h2><label>Vana<select name="habitId" required></select></label><label>Datum<input name="date" type="date" required></label><label>Tid<input name="time" type="time" required></label><menu><button class="btn secondary" type="button" data-close>Avbryt</button><button class="btn secondary" type="button" data-remove-plan hidden>Ta bort</button><button class="btn primary">Spara</button></menu></form></dialog>`);
  $('#app').addEventListener('click',e=>{
   const check=e.target.closest('[data-calendar-check]');
   if(check){
@@ -124,11 +124,11 @@
   }
   const b=e.target.closest('[data-pick-task],[data-pick-habit],[data-plan-edit]');if(!b)return;
   if(b.hasAttribute('data-pick-task')){
-   const available=Store.openTasks(data);
+   const available=Store.taskPool(data);
    if(!available.length){toast('Inga oavklarade uppgifter. Skapa en under Att göra.');return}
-   const dialog=$('#pickTask'),f=dialog.querySelector('form');f.elements.task.innerHTML=[...available].sort((a,b)=>Number(!!a.date)-Number(!!b.date)).map(t=>`<option value="${esc(t.id)}">${esc(t.title)}${t.date?" · "+esc(t.date):" · Uppgiftspool"}</option>`).join('');
+   const dialog=$('#pickTask'),f=dialog.querySelector('form');f.elements.task.innerHTML=available.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('');
    f.elements.date.value=b.dataset.planDate||S.iso(cursor);f.elements.time.value='';
-   f.onsubmit=e=>{e.preventDefault();const task=Store.openTasks(data).find(t=>t.id===f.elements.task.value);if(!task)return;task.date=f.elements.date.value;task.time=f.elements.time.value;persist('Uppgiften är inplanerad');dialog.close();render()};
+   f.onsubmit=e=>{e.preventDefault();const task=Store.taskPool(data).find(t=>t.id===f.elements.task.value);if(!task)return;task.date=f.elements.date.value;task.time=f.elements.time.value;persist('Uppgiften är inplanerad');dialog.close();render()};
    dialog.showModal();return;
   }
   if(!active().length){toast('Skapa först en vana under Vanor.');return}

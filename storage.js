@@ -7,6 +7,7 @@
   function load(){try{const current=localStorage.getItem(CURRENT_KEY);if(current)return migrate(JSON.parse(current));const old=localStorage.getItem(OLD_KEY);const data=old?migrate(JSON.parse(old)):defaults();save(data);return data}catch(e){console.error('Kunde inte läsa sparad data',e);return defaults()}}
   function save(data){try{data.version=VERSION;localStorage.setItem(CURRENT_KEY,JSON.stringify(data));return true}catch(e){console.error('Kunde inte spara data',e);return false}}
   const openTasks=data=>data.tasks.filter(task=>!task.done);
+  const taskPool=data=>openTasks(data).filter(task=>!task.date);
   function pruneTasks(data,now=Date.now()){
     const cutoff=now-3*24*60*60*1000;
     let changed=false;
@@ -18,5 +19,5 @@
     });
     return changed;
   }
-  window.RytmStore={load,save,uid,key:CURRENT_KEY,migrate,normalizeHabit,openTasks,pruneTasks};
+  window.RytmStore={load,save,uid,key:CURRENT_KEY,migrate,normalizeHabit,openTasks,taskPool,pruneTasks};
 })();

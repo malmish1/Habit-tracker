@@ -1,4 +1,4 @@
-const CACHE='rytm-v16';
+const CACHE='rytm-v17';
 const ASSETS=['./','./index.html','./styles.css','./planner.css','./storage.js','./stats.js','./app.js','./manifest.webmanifest','./icons/icon.svg'];
 const appAssets=new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
